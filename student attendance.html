@@ -1,0 +1,105 @@
+import React, { useReducer, useState } from "react";
+
+const initialState = {
+  students: []
+};
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "ADD_STUDENT":
+      return {
+        ...state,
+        students: [
+          ...state.students,
+          {
+            id: Date.now(),
+            name: action.payload.name,
+            present: false
+          }
+        ]
+      };
+
+    case "TOGGLE_ATTENDANCE":
+      return {
+        ...state,
+        students: state.students.map((s) =>
+          s.id === action.payload.id
+            ? { ...s, present: !s.present }
+            : s
+        )
+      };
+
+    case "REMOVE_STUDENT":
+      return {
+        ...state,
+        students: state.students.filter(
+          (s) => s.id !== action.payload.id
+        )
+      };
+
+    default:
+      return state;
+  }
+}
+
+export default function AttendanceTracker() {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const [name, setName] = useState("");
+
+  const addStudent = () => {
+    if (name.trim() === "") return;
+    dispatch({ type: "ADD_STUDENT", payload: { name } });
+    setName("");
+  };
+
+  return (
+    <div style={{ width: "400px", margin: "auto", padding: "20px" }}>
+      <h2>Student Attendance Tracker</h2>
+
+      <input
+        type="text"
+        placeholder="Enter student name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <button onClick={addStudent}>Add Student</button>
+
+      <ul>
+        {state.students.map((student) => (
+          <li key={student.id} style={{ marginTop: "10px" }}>
+            <strong>{student.name}</strong> — 
+            {student.present ? (
+              <span style={{ color: "green" }}> Present </span>
+            ) : (
+              <span style={{ color: "red" }}> Absent </span>
+            )}
+
+            <button
+              onClick={() =>
+                dispatch({
+                  type: "TOGGLE_ATTENDANCE",
+                  payload: { id: student.id }
+                })
+              }
+              style={{ marginLeft: "10px" }}
+            >
+              Toggle
+            </button>
+
+            <button
+              onClick={() =>
+                dispatch({
+                  type: "REMOVE_STUDENT",
+                  payload: { id: student.id }
+                })
+              }
+              style={{ marginLeft: "10px", color: "red" }}
+            >
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
